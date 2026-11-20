@@ -5,7 +5,7 @@ import pandas as pd
 app = FastAPI(title="Credit Risk Prediction API")
 
 # Load the saved model bundle
-bundle = joblib.load("credit_risk_model.pkl")
+model = joblib.load("credit_risk_model.pkl")
 
 model = bundle["model"]
 preprocessor = bundle["preprocessor"]
