@@ -1,11 +1,19 @@
 from fastapi import FastAPI
 import joblib
 import pandas as pd
+import os
+from urllib.request import urlretrieve
 
 app = FastAPI(title="Credit Risk Prediction API")
 
-# Load the saved model bundle
-model = joblib.load("credit_risk_model.pkl")
+MODEL_URL = "https://huggingface.co/Sreechaks/Credit-risk-model/resolve/main/credit_risk_model.pkl"
+
+MODEL_PATH = "credit_risk_model.pkl"
+
+if not os.path.exists(MODEL_PATH):
+    urlretrieve(MODEL_URL, MODEL_PATH)
+
+bundle = joblib.load(MODEL_PATH)
 
 model = bundle["model"]
 preprocessor = bundle["preprocessor"]
