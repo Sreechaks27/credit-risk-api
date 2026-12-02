@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Credit Card Default Predictor</title>
+ <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+  <!-- ===== HEADER ===== -->
+  <header>
+    <h1>Credit Card Default Predictor</h1>
+    <p>Random Forest model that predicts whether a customer will default on next month's payment</p>
+  </header>
+
+  <main>
+
+    <!-- ===== SECTION 1: INPUT FORM ===== -->
+    <section class="card">
+      <h2>Enter Customer Details</h2>
+
+      <!-- Buttons that fill the form with real rows from the dataset -->
+      <div class="sample-buttons">
+        <button type="button" onclick="fillSample('risky')">Load Risky Customer</button>
+        <button type="button" onclick="fillSample('safe')">Load Safe Customer</button>
+      </div>
+
+      <form id="predictForm">
+        <div class="form-grid">
+
+          <label>Credit Limit (LIMIT_BAL)
+            <input type="number" id="LIMIT_BAL" required min="0" placeholder="e.g. 140000">
+          </label>
+
+          <label>Age (AGE)
+            <input type="number" id="AGE" required min="18" max="100" placeholder="e.g. 34">
+          </label>
+
+          <label>Monthly Income (MONTHLY_INCOME)
+            <input type="number" id="MONTHLY_INCOME" required min="0" placeholder="e.g. 13000">
+          </label>
+
+          <label>Cash Advance – last 6 months (CASH_ADVANCE_6M)
+            <input type="number" id="CASH_ADVANCE_6M" required min="0" placeholder="e.g. 0">
+          </label>
+
+          <label>Existing EMI (EXISTING_EMI)
+            <input type="number" id="EXISTING_EMI" required min="0" placeholder="e.g. 260">
+          </label>
+
+          <label>Average Payment Delay (avg_pay_delay)
+            <input type="number" id="avg_pay_delay" required step="0.01" min="-2" max="9" placeholder="-2 to 9">
+            <small>-1 = paid on time, 1 = 1 month late, 2 = 2 months late…</small>
+          </label>
+
+          <label>Average Bill Amount (avg_bill_amt)
+            <input type="number" id="avg_bill_amt" required step="0.01" placeholder="e.g. 21000">
+          </label>
+
+          <label>Average Payment Amount (avg_pay_amt)
+            <input type="number" id="avg_pay_amt" required step="0.01" min="0" placeholder="e.g. 2400">
+          </label>
+
+          <label>Number of Credit Accounts (NUM_CREDIT_ACCOUNTS)
+            <input type="number" id="NUM_CREDIT_ACCOUNTS" required min="1" max="20" placeholder="e.g. 2">
+          </label>
+
+        </div>
+
+        <button type="submit" id="predictBtn" class="primary">Predict Risk</button>
+      </form>
+    </section>
+
+    <!-- ===== SECTION 2: RESULT (hidden until we get a prediction) ===== -->
+    <section class="card hidden" id="resultCard">
+      <h2>Prediction Result</h2>
+      <div id="resultBox" class="result-box">
+        <p id="resultLabel" class="result-label"></p>
+        <p id="resultProb"></p>
+        <div class="bar"><div id="barFill" class="bar-fill"></div></div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>ML Project – Credit Risk Prediction | Model served via FastAPI on Render</p>
+  </footer>
+
+  <script src="/static/script.js"></script>
+</body>
+</html>

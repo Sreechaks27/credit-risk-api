@@ -1,0 +1,180 @@
+/* ===== Basic page setup ===== */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  background-color: #f2f4f8;
+  color: #333;
+  line-height: 1.5;
+}
+
+/* ===== Header and footer ===== */
+header {
+  background-color: #1e3a8a;
+  color: white;
+  text-align: center;
+  padding: 30px 20px;
+}
+
+header p {
+  margin-top: 8px;
+  opacity: 0.9;
+}
+
+footer {
+  text-align: center;
+  padding: 20px;
+  color: #777;
+  font-size: 14px;
+}
+
+/* ===== Main layout ===== */
+main {
+  max-width: 900px;
+  margin: 30px auto;
+  padding: 0 20px;
+}
+
+.card {
+  background-color: white;
+  border-radius: 10px;
+  padding: 25px;
+  margin-bottom: 25px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.card h2 {
+  color: #1e3a8a;
+  margin-bottom: 15px;
+}
+
+.hidden {
+  display: none;
+}
+
+/* ===== Form ===== */
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;   /* two columns */
+  gap: 15px;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+input {
+  margin-top: 5px;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 15px;
+}
+
+input:focus {
+  outline: none;
+  border-color: #1e3a8a;
+}
+
+small {
+  font-weight: normal;
+  color: #777;
+  margin-top: 3px;
+}
+
+/* ===== Buttons ===== */
+button {
+  padding: 10px 18px;
+  border: 1px solid #1e3a8a;
+  background-color: white;
+  color: #1e3a8a;
+  border-radius: 6px;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+button:hover {
+  background-color: #e8edfa;
+}
+
+button.primary {
+  width: 100%;
+  margin-top: 20px;
+  background-color: #1e3a8a;
+  color: white;
+  font-size: 17px;
+}
+
+button.primary:hover {
+  background-color: #16306f;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.sample-buttons {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+/* ===== Result box ===== */
+.result-box {
+  padding: 20px;
+  border-radius: 8px;
+  text-align: center;
+}
+
+.result-label {
+  font-size: 24px;
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+
+/* colours change depending on result (classes added by script.js) */
+.high-risk {
+  background-color: #fde8e8;
+  color: #b91c1c;
+}
+
+.low-risk {
+  background-color: #e6f6ec;
+  color: #15803d;
+}
+
+.error {
+  background-color: #fff4e5;
+  color: #92400e;
+}
+
+/* probability bar */
+.bar {
+  height: 14px;
+  background-color: #ddd;
+  border-radius: 7px;
+  margin-top: 12px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  width: 0%;
+  background-color: currentColor;   /* same colour as the text */
+  transition: width 0.6s;
+}
+
+/* ===== Mobile screens ===== */
+@media (max-width: 600px) {
+  .form-grid {
+    grid-template-columns: 1fr;       /* one column on phones */
+  }
+}

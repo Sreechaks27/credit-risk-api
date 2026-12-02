@@ -1,5 +1,8 @@
-
+from pathlib import Path
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 import joblib
 import pandas as pd
@@ -7,6 +10,28 @@ import os
 from urllib.request import urlretrieve
 
 app = FastAPI(title="Credit Risk Prediction API")
+
+BASE_DIR = Path(__file__).resolve().parent
+STATIC_DIR = BASE_DIR / "static"
+
+app.mount(
+    "/static",
+    StaticFiles(directory=str(STATIC_DIR)),
+    name="static"
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://127.0.0.1:5500",
+        "http://localhost:5500",
+        "http://127.0.0.1:5501",
+        "http://localhost:5501"
+    ],
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 # Download model from Hugging Face
 MODEL_URL = "https://huggingface.co/Sreechaks/Credit-risk-model/resolve/main/credit_risk_model.pkl"
@@ -36,12 +61,9 @@ class CustomerData(BaseModel):
     avg_pay_amt: float
     NUM_CREDIT_ACCOUNTS: int
 
-
 @app.get("/")
 def home():
-    return {
-        "message": "Credit Risk API is running successfully!"
-    }
+    return FileResponse(str(STATIC_DIR / "index.html"))
 
 
 @app.post("/predict")
