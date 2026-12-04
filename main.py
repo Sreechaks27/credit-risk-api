@@ -6,6 +6,10 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 import joblib
 import pandas as pd
+import sklearn
+import numpy
+import scipy
+import sys
 import os
 from urllib.request import urlretrieve
 
@@ -48,6 +52,15 @@ preprocessor = bundle["preprocessor"]
 feature_columns = bundle["feature_columns"]
 threshold = bundle["optimal_threshold"]
 
+print("========== DEPLOYMENT CHECK ==========")
+print("Python:", sys.version)
+print("Scikit-learn:", sklearn.__version__)
+print("NumPy:", numpy.__version__)
+print("SciPy:", scipy.__version__)
+print("Pandas:", pd.__version__)
+print("Joblib:", joblib.__version__)
+print("Model classes:", model.classes_)
+print("======================================")
 
 # Nine user inputs
 class CustomerData(BaseModel):
