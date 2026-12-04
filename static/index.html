@@ -1,31 +1,31 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
   <title>Credit Recovery & Customer Relationship Management</title>
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
 
+  <!-- HEADER -->
   <header>
     <h1>Credit Recovery & Customer Relationship Management</h1>
     <p>Customer Risk Assessment & Repayment Assistance Platform</p>
     <p class="header-description">
-      Identify accounts requiring attention, prioritize follow-ups,
+      Identify accounts requiring attention, prioritise follow-ups,
       and support customers facing repayment difficulties.
     </p>
   </header>
 
   <main>
 
-    <!-- CUSTOMER ASSESSMENT -->
+    <!-- CUSTOMER DETAILS -->
     <section class="card">
       <h2>Customer Account Assessment</h2>
-
       <p class="section-description">
-        Enter the customer's financial details to assess repayment risk
+        Enter customer financial details to assess repayment risk
         and identify accounts that may require follow-up.
       </p>
 
@@ -33,7 +33,6 @@
         <button type="button" onclick="fillSample('risky')">
           Load High-Risk Example
         </button>
-
         <button type="button" onclick="fillSample('safe')">
           Load Low-Risk Example
         </button>
@@ -43,87 +42,96 @@
         <div class="form-grid">
 
           <label>Credit Limit
-            <input type="number" id="LIMIT_BAL" required min="0" placeholder="e.g. 140000">
+            <input type="number" id="LIMIT_BAL" required min="0"
+              placeholder="e.g. 140000">
           </label>
 
           <label>Customer Age
-            <input type="number" id="AGE" required min="18" max="100" placeholder="e.g. 34">
+            <input type="number" id="AGE" required min="18" max="100"
+              placeholder="e.g. 34">
           </label>
 
           <label>Monthly Income
-            <input type="number" id="MONTHLY_INCOME" required min="0" placeholder="e.g. 13000">
+            <input type="number" id="MONTHLY_INCOME" required min="0"
+              placeholder="e.g. 13000">
           </label>
 
           <label>Cash Advance – Last 6 Months
-            <input type="number" id="CASH_ADVANCE_6M" required min="0" placeholder="e.g. 0">
+            <input type="number" id="CASH_ADVANCE_6M" required min="0"
+              placeholder="e.g. 0">
           </label>
 
           <label>Existing EMI
-            <input type="number" id="EXISTING_EMI" required min="0" placeholder="e.g. 260">
+            <input type="number" id="EXISTING_EMI" required min="0"
+              placeholder="e.g. 260">
           </label>
 
           <label>Average Payment Delay
-            <input type="number" id="avg_pay_delay" required step="0.01" min="-2" max="9" placeholder="-2 to 9">
-            <small>-1 = paid on time, 1 = 1 month late, 2 = 2 months late</small>
+            <input type="number" id="avg_pay_delay" required
+              step="0.01" min="-2" max="9" placeholder="-2 to 9">
+            <small>
+              -1 = paid on time, 1 = 1 month late, 2 = 2 months late
+            </small>
           </label>
 
           <label>Average Bill Amount
-            <input type="number" id="avg_bill_amt" required step="0.01" placeholder="e.g. 21000">
+            <input type="number" id="avg_bill_amt" required
+              step="0.01" placeholder="e.g. 21000">
           </label>
 
           <label>Average Payment Amount
-            <input type="number" id="avg_pay_amt" required step="0.01" min="0" placeholder="e.g. 2400">
+            <input type="number" id="avg_pay_amt" required
+              step="0.01" min="0" placeholder="e.g. 2400">
           </label>
 
           <label>Number of Credit Accounts
-            <input type="number" id="NUM_CREDIT_ACCOUNTS" required min="1" max="20" placeholder="e.g. 2">
+            <input type="number" id="NUM_CREDIT_ACCOUNTS" required
+              min="1" max="20" placeholder="e.g. 2">
           </label>
 
         </div>
 
         <button type="submit" id="predictBtn" class="primary">
-          Assess Account & Prioritize Follow-up
+          Assess Account & Prioritise Follow-up
         </button>
       </form>
     </section>
 
-    <!-- ASSESSMENT RESULT -->
+    <!-- CUSTOMER RISK ASSESSMENT -->
     <section class="card hidden" id="resultCard">
       <h2>Customer Risk Assessment</h2>
-
       <p class="section-description">
-        Review the risk assessment before deciding on further customer action.
+        Review the assessment to help determine which customer accounts
+        may need attention first.
       </p>
 
       <div id="resultBox" class="result-box">
-
         <p id="resultLabel" class="result-label"></p>
-
         <p id="resultProb"></p>
-
         <div class="bar">
           <div id="barFill" class="bar-fill"></div>
         </div>
-
       </div>
 
-      <!-- FOLLOW-UP GUIDANCE -->
-      <div class="recommendation">
+      <!-- TEAM ACTION -->
+      <div class="team-action">
         <h3>Suggested Team Action</h3>
-        <p id="nextStep"></p>
+        <p id="teamActionText">
+          Review the assessment and determine the appropriate
+          customer follow-up.
+        </p>
       </div>
 
       <p class="disclaimer">
-        This assessment is a decision-support tool. Model predictions
-        should be reviewed by the recovery team before contacting customers
-        or making repayment-related decisions.
+        This platform provides decision support for the Credit Recovery
+        & Customer Relationship Management Team. Assessments should be
+        reviewed by the team before contacting customers or making
+        repayment-related decisions.
       </p>
-
     </section>
 
   </main>
 
   <script src="/static/script.js"></script>
-
 </body>
 </html>

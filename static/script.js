@@ -1,8 +1,13 @@
+
 // ===== 1. SETTINGS =====
 
+// Existing FastAPI endpoint
 const API_URL = "/predict";
+
+// Existing threshold from the notebook
 const THRESHOLD = 0.42;
 
+// The 9 features used by the trained model
 const FEATURES = [
   "LIMIT_BAL",
   "AGE",
@@ -20,6 +25,7 @@ const FEATURES = [
 
 const SAMPLES = {
 
+  // Customer ID 1 – actually defaulted
   risky: {
     LIMIT_BAL: 20000,
     AGE: 24,
@@ -32,6 +38,7 @@ const SAMPLES = {
     NUM_CREDIT_ACCOUNTS: 1
   },
 
+  // Customer ID 3 – did not default
   safe: {
     LIMIT_BAL: 90000,
     AGE: 34,
@@ -47,7 +54,7 @@ const SAMPLES = {
 };
 
 
-// ===== 3. LOAD SAMPLE CUSTOMER =====
+// ===== 3. FILL SAMPLE CUSTOMER =====
 
 function fillSample(type) {
 
@@ -100,70 +107,88 @@ async function getPrediction(data) {
 }
 
 
-// ===== 6. STAKEHOLDER FOLLOW-UP GUIDANCE =====
+// ===== 6. SUGGEST TEAM ACTION =====
 
-function getTeamAction(isDefault) {
+function getTeamAction(isHighPriority) {
 
-  if (isDefault) {
+  if (isHighPriority) {
 
-    return "Priority review recommended. The recovery team should review this account, examine its payment history, understand any repayment difficulties, and determine whether customer follow-up or repayment assistance is appropriate.";
+    return "Prioritise this account for team review. Examine the customer's payment history, contact the customer to understand possible repayment difficulties, and explore suitable repayment assistance options where appropriate.";
 
   }
 
-  return "Routine account monitoring recommended. Continue reviewing payment behaviour and provide repayment guidance if the customer reports any financial difficulties.";
+  return "Keep this account under routine monitoring. Continue reviewing payment behaviour and provide repayment guidance if the customer reports financial difficulties.";
 
 }
 
 
-// ===== 7. DISPLAY CUSTOMER ASSESSMENT =====
+// ===== 7. DISPLAY CUSTOMER RISK ASSESSMENT =====
 
 function showResult(result) {
 
+  // Read probability returned by FastAPI
   let probability =
     result.default_probability ??
     result.probability ??
     result.risk_probability ??
     result.prob;
 
-  if (probability === undefined || !Number.isFinite(Number(probability))) {
-    throw new Error("The API did not return a valid default probability.");
+  if (probability === undefined ||
+      !Number.isFinite(Number(probability)) ||
+      Number(probability) < 0 ||
+      Number(probability) > 1) {
+
+    throw new Error("Invalid probability received from the API.");
+
   }
 
   probability = Number(probability);
 
-  if (probability < 0 || probability > 1) {
-    throw new Error("The API returned an invalid probability.");
-  }
-
-  let isDefault;
+  // Use the model's prediction and existing threshold
+  let isHighPriority;
 
   if (result.prediction !== undefined) {
-    isDefault = Number(result.prediction) === 1;
+
+    isHighPriority = Number(result.prediction) === 1;
+
   } else {
-    isDefault = probability >= THRESHOLD;
+
+    isHighPriority = probability >= THRESHOLD;
+
   }
 
   const box = document.getElementById("resultBox");
 
+  // Change result colour
   box.className =
-    "result-box " + (isDefault ? "high-risk" : "low-risk");
+    "result-box " +
+    (isHighPriority ? "high-risk" : "low-risk");
 
+  // Change result heading
   document.getElementById("resultLabel").textContent =
-    isDefault
-      ? "⚠ HIGH RISK – Priority Review Recommended"
-      : "✔ LOW RISK – Routine Monitoring";
 
+    isHighPriority
+      ? "HIGH PRIORITY – Requires Team Attention"
+      : "LOW PRIORITY – Routine Monitoring";
+
+
+  // Display probability
   const percent = (probability * 100).toFixed(1);
 
   document.getElementById("resultProb").textContent =
-    "Estimated probability of default: " + percent + "%";
+    "Estimated Probability of Default: " + percent + "%";
 
+  // Update probability bar
   document.getElementById("barFill").style.width =
     percent + "%";
 
-  document.getElementById("nextStep").textContent =
-    getTeamAction(isDefault);
 
+  // Display suggested team action
+  document.getElementById("teamActionText").textContent =
+    getTeamAction(isHighPriority);
+
+
+  // Display result section
   document.getElementById("resultCard").classList.remove("hidden");
 
 }
@@ -177,21 +202,22 @@ function showError(message) {
     "result-box error";
 
   document.getElementById("resultLabel").textContent =
-    "Assessment Could Not Be Completed";
+    "Account Assessment Could Not Be Completed";
 
   document.getElementById("resultProb").textContent =
     message;
 
   document.getElementById("barFill").style.width = "0%";
 
-  document.getElementById("nextStep").textContent = "";
+  document.getElementById("teamActionText").textContent =
+    "Please verify the customer details and try again.";
 
   document.getElementById("resultCard").classList.remove("hidden");
 
 }
 
 
-// ===== 9. HANDLE CUSTOMER ASSESSMENT =====
+// ===== 9. HANDLE FORM SUBMISSION =====
 
 document.getElementById("predictForm").addEventListener(
   "submit",
@@ -224,7 +250,7 @@ document.getElementById("predictForm").addEventListener(
       button.disabled = false;
 
       button.textContent =
-        "Assess Account & Prioritize Follow-up";
+        "Assess Account & Prioritise Follow-up";
 
     }
 
