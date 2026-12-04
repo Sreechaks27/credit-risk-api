@@ -1,13 +1,8 @@
 // ===== 1. SETTINGS =====
-// Address of our deployed FastAPI model.
-// If the endpoint name in /docs is different (e.g. "/predict_default"), change it here.
-const API_URL = "/predict";
 
-// Threshold chosen in the notebook (flags the riskiest 15% of customers).
-// Only used if the API returns a probability but no final label.
+const API_URL = "/predict";
 const THRESHOLD = 0.42;
 
-// The 9 features the model was trained on, in the same order as the notebook.
 const FEATURES = [
   "LIMIT_BAL",
   "AGE",
@@ -20,69 +15,128 @@ const FEATURES = [
   "NUM_CREDIT_ACCOUNTS"
 ];
 
-// Two real customers taken from the dataset, for quick demos.
+
+// ===== 2. SAMPLE CUSTOMERS =====
+
 const SAMPLES = {
-  // Customer ID 1 – actually defaulted
+
   risky: {
-    LIMIT_BAL: 20000, AGE: 24, MONTHLY_INCOME: 3300, CASH_ADVANCE_6M: 0,
-    EXISTING_EMI: 0, avg_pay_delay: -0.33, avg_bill_amt: 1284,
-    avg_pay_amt: 114.83, NUM_CREDIT_ACCOUNTS: 1
+    LIMIT_BAL: 20000,
+    AGE: 24,
+    MONTHLY_INCOME: 3300,
+    CASH_ADVANCE_6M: 0,
+    EXISTING_EMI: 0,
+    avg_pay_delay: -0.33,
+    avg_bill_amt: 1284,
+    avg_pay_amt: 114.83,
+    NUM_CREDIT_ACCOUNTS: 1
   },
-  // Customer ID 3 – did not default
+
   safe: {
-    LIMIT_BAL: 90000, AGE: 34, MONTHLY_INCOME: 8700, CASH_ADVANCE_6M: 0,
-    EXISTING_EMI: 0, avg_pay_delay: 0, avg_bill_amt: 16942.17,
-    avg_pay_amt: 1836.33, NUM_CREDIT_ACCOUNTS: 3
+    LIMIT_BAL: 90000,
+    AGE: 34,
+    MONTHLY_INCOME: 8700,
+    CASH_ADVANCE_6M: 0,
+    EXISTING_EMI: 0,
+    avg_pay_delay: 0,
+    avg_bill_amt: 16942.17,
+    avg_pay_amt: 1836.33,
+    NUM_CREDIT_ACCOUNTS: 3
   }
+
 };
 
 
-// ===== 2. FILL THE FORM WITH A SAMPLE =====
+// ===== 3. LOAD SAMPLE CUSTOMER =====
+
 function fillSample(type) {
+
   const sample = SAMPLES[type];
-  FEATURES.forEach(function (name) {
+
+  FEATURES.forEach(function(name) {
     document.getElementById(name).value = sample[name];
   });
+
 }
 
 
-// ===== 3. READ THE FORM INTO AN OBJECT =====
-// Result looks like: { LIMIT_BAL: 20000, AGE: 24, ... }
+// ===== 4. READ CUSTOMER DETAILS =====
+
 function getFormData() {
+
   const data = {};
-  FEATURES.forEach(function (name) {
+
+  FEATURES.forEach(function(name) {
     data[name] = Number(document.getElementById(name).value);
   });
+
   return data;
+
 }
 
 
-// ===== 4. SEND DATA TO THE API =====
+// ===== 5. SEND DATA TO FASTAPI =====
+
 async function getPrediction(data) {
+
   const response = await fetch(API_URL, {
+
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+
+    headers: {
+      "Content-Type": "application/json"
+    },
+
     body: JSON.stringify(data)
+
   });
 
   if (!response.ok) {
     throw new Error("Server returned status " + response.status);
   }
+
   return response.json();
+
 }
 
 
-// ===== 5. SHOW THE RESULT ON THE PAGE =====
+// ===== 6. STAKEHOLDER FOLLOW-UP GUIDANCE =====
+
+function getTeamAction(isDefault) {
+
+  if (isDefault) {
+
+    return "Priority review recommended. The recovery team should review this account, examine its payment history, understand any repayment difficulties, and determine whether customer follow-up or repayment assistance is appropriate.";
+
+  }
+
+  return "Routine account monitoring recommended. Continue reviewing payment behaviour and provide repayment guidance if the customer reports any financial difficulties.";
+
+}
+
+
+// ===== 7. DISPLAY CUSTOMER ASSESSMENT =====
+
 function showResult(result) {
-  // Different APIs name the probability differently, so we check common names.
+
   let probability =
     result.default_probability ??
     result.probability ??
     result.risk_probability ??
     result.prob;
 
-  // Final label: use the API's prediction if it gives one, otherwise apply our threshold.
+  if (probability === undefined || !Number.isFinite(Number(probability))) {
+    throw new Error("The API did not return a valid default probability.");
+  }
+
+  probability = Number(probability);
+
+  if (probability < 0 || probability > 1) {
+    throw new Error("The API returned an invalid probability.");
+  }
+
   let isDefault;
+
   if (result.prediction !== undefined) {
     isDefault = Number(result.prediction) === 1;
   } else {
@@ -90,50 +144,89 @@ function showResult(result) {
   }
 
   const box = document.getElementById("resultBox");
-  box.className = "result-box " + (isDefault ? "high-risk" : "low-risk");
+
+  box.className =
+    "result-box " + (isDefault ? "high-risk" : "low-risk");
 
   document.getElementById("resultLabel").textContent =
-    isDefault ? "⚠ HIGH RISK – Likely to Default" : "✔ LOW RISK – Not Likely to Default";
+    isDefault
+      ? "⚠ HIGH RISK – Priority Review Recommended"
+      : "✔ LOW RISK – Routine Monitoring";
 
-  if (probability !== undefined) {
-    const percent = (probability * 100).toFixed(1);
-    document.getElementById("resultProb").textContent =
-      "Probability of default: " + percent + "%";
-    document.getElementById("barFill").style.width = percent + "%";
-  } else {
-    document.getElementById("resultProb").textContent = "";
-    document.getElementById("barFill").style.width = "0%";
-  }
+  const percent = (probability * 100).toFixed(1);
+
+  document.getElementById("resultProb").textContent =
+    "Estimated probability of default: " + percent + "%";
+
+  document.getElementById("barFill").style.width =
+    percent + "%";
+
+  document.getElementById("nextStep").textContent =
+    getTeamAction(isDefault);
 
   document.getElementById("resultCard").classList.remove("hidden");
+
 }
+
+
+// ===== 8. DISPLAY ERRORS =====
 
 function showError(message) {
-  document.getElementById("resultBox").className = "result-box error";
-  document.getElementById("resultLabel").textContent = "Could not get a prediction";
-  document.getElementById("resultProb").textContent = message;
+
+  document.getElementById("resultBox").className =
+    "result-box error";
+
+  document.getElementById("resultLabel").textContent =
+    "Assessment Could Not Be Completed";
+
+  document.getElementById("resultProb").textContent =
+    message;
+
   document.getElementById("barFill").style.width = "0%";
+
+  document.getElementById("nextStep").textContent = "";
+
   document.getElementById("resultCard").classList.remove("hidden");
+
 }
 
 
-// ===== 6. WHEN THE USER CLICKS "PREDICT RISK" =====
-document.getElementById("predictForm").addEventListener("submit", async function (event) {
-  event.preventDefault();               // stop the page from reloading
+// ===== 9. HANDLE CUSTOMER ASSESSMENT =====
 
-  const button = document.getElementById("predictBtn");
-  button.disabled = true;
-  button.textContent = "Predicting... (first request can take ~30s)";
+document.getElementById("predictForm").addEventListener(
+  "submit",
+  async function(event) {
 
-  try {
-    const data = getFormData();
-    const result = await getPrediction(data);
-    console.log("API response:", result);   // helpful while testing
-    showResult(result);
-  } catch (error) {
-    showError(error.message);
-  } finally {
-    button.disabled = false;
-    button.textContent = "Predict Risk";
+    event.preventDefault();
+
+    const button = document.getElementById("predictBtn");
+
+    button.disabled = true;
+
+    button.textContent = "Assessing Customer Account...";
+
+    try {
+
+      const data = getFormData();
+
+      const result = await getPrediction(data);
+
+      console.log("API response:", result);
+
+      showResult(result);
+
+    } catch(error) {
+
+      showError(error.message);
+
+    } finally {
+
+      button.disabled = false;
+
+      button.textContent =
+        "Assess Account & Prioritize Follow-up";
+
+    }
+
   }
-});
+);
