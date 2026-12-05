@@ -1,5 +1,5 @@
-pymongo
-python-dotenv
+
+mysql-connector-python
 fastapi
 uvicorn
 scikit-learn==1.7.2

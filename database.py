@@ -1,27 +1,58 @@
 
 import os
-from pymongo import MongoClient
-from dotenv import load_dotenv
+from urllib.parse import urlparse, unquote
 
-# Load environment variables
-load_dotenv()
+import mysql.connector
 
-# Get MongoDB connection string
-MONGO_URI = os.getenv("MONGO_URI")
 
-# Connect to MongoDB
-client = MongoClient(MONGO_URI)
+def get_connection():
+    database_url = os.getenv("MYSQL_PUBLIC_URL")
 
-# Test connection
-try:
-    client.admin.command("ping")
-    print("MongoDB connected successfully!")
+    if not database_url:
+        raise RuntimeError("MYSQL_PUBLIC_URL environment variable is missing")
 
-except Exception as e:
-    print("MongoDB connection failed:", e)
+    parsed = urlparse(database_url)
 
-# Create database
-db = client["CreditGuard"]
+    return mysql.connector.connect(
+        host=parsed.hostname,
+        port=parsed.port or 3306,
+        user=unquote(parsed.username or ""),
+        password=unquote(parsed.password or ""),
+        database=parsed.path.lstrip("/"),
+        ssl_disabled=False,
+        connection_timeout=15
+    )
 
-# Create collection
-customers = db["customer_predictions"]
+
+def create_table():
+    connection = get_connection()
+    cursor = connection.cursor()
+
+    try:
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS customer_predictions (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                LIMIT_BAL FLOAT,
+                AGE INT,
+                MONTHLY_INCOME FLOAT,
+                CASH_ADVANCE_6M FLOAT,
+                EXISTING_EMI FLOAT,
+                avg_pay_delay FLOAT,
+                avg_bill_amt FLOAT,
+                avg_pay_amt FLOAT,
+                NUM_CREDIT_ACCOUNTS INT,
+                default_probability FLOAT,
+                prediction INT,
+                risk_status VARCHAR(50),
+                assessed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+        """)
+
+        connection.commit()
+        print("MySQL table is ready!")
+
+    finally:
+        cursor.close()
+        connection.close()
+
+
